@@ -54,8 +54,8 @@ fn solve_p1(path: &str) -> u32 {
 
 pub fn p1() {
     println!("DAY 1 - PART 1:");
-    println!("SAMPLE:\n{:?}", solve_p1("./src/y2026/example.txt"));
-    println!("INPUT:\n{:?}", solve_p1("./src/y2026/input.txt"));
+    println!("EXAMPLE:\n{:?}", solve_p1("./src/y2026/d1/example.txt"));
+    println!("INPUT:\n{:?}", solve_p1("./src/y2026/d1/input.txt"));
     println!();
 }
 
