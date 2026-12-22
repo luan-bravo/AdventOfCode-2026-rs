@@ -1,0 +1,9 @@
+#[path = "p1/p1_by_looping.rs"]
+pub mod p1_by_looping;
+
+#[path = "p1/p1_by_mapping.rs"]
+pub mod p1_by_mapping;
+
+#[path = "p2/p2.rs"]
+pub mod p2;
+
