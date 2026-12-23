@@ -1,84 +1,82 @@
 use crate::utils::read_or_panic;
-use std::collections::HashMap;
+
+// use std::sync::OnceLock;
 
 const WAYPOINTS: &str = "roygbv";
 
-fn map_waypoints() -> HashMap<char, usize> {
-    let mut mapped_waypoints: HashMap<char, usize> = HashMap::new();
-    for (i, wp) in WAYPOINTS.chars().enumerate() {
-        mapped_waypoints.insert(wp, i);
+const LOOKUP_LEN: usize = 256;
+
+const fn build_ascii_lookup() -> [usize; LOOKUP_LEN] {
+    let mut table: [usize; LOOKUP_LEN] = [usize::MAX; LOOKUP_LEN];
+    let bytes = WAYPOINTS.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        table[bytes[i] as usize] = i;
+        i += 1;
     }
-    return mapped_waypoints;
+    table
 }
 
-fn get_waypoints_distance(alg_wp: char, current_wp: char, mapped_wp: &HashMap<char, usize>) -> usize {
-    let alg_wp_val = mapped_wp.get(&alg_wp)
-        .expect("Expected to find algorithm waypoints in mapped waypoints, but failed");
-    let cur_wp_val  = mapped_wp.get(&current_wp)
-        .expect("Expected to find algorithm waypoints in mapped waypoints, but failed");
+const LOOKUP: [usize; LOOKUP_LEN] = build_ascii_lookup();
+// LOOKUP['r' as usize] = 0
+// LOOKUP['o' as usize] = 1
+// ...
 
-    let difference: isize = *alg_wp_val as isize - *cur_wp_val as isize;
-    // println!("diff {} = cur {} - alg {}", difference, *alg_wp_val, *cur_wp_val);
+fn get_waypoints_distance(alg_wp: char, current_wp: char, n: usize) -> usize {
+    let alg_val = LOOKUP[alg_wp as usize];
+    let cur_val = LOOKUP[current_wp as usize];
 
-    let distance: usize = match difference {
-        0 => mapped_wp.len(), // Same char, will have to go all the way around the waypoints cycle again
-        d if d > 0 => d as usize, // Target still in within this waypoints cycle; just move ahead `d` steps
-        _ => (mapped_wp.len() as isize + difference) as usize, // Targe not within this waypoin's cycle; cycle again to get to it
-    };
-    // println!("distance {distance}");
+    debug_assert!(alg_val != usize::MAX, "unknown waypoint: {alg_wp}");
+    debug_assert!(cur_val != usize::MAX, "unknown waypoint: {current_wp}");
 
-    return distance;
+    let difference = alg_val as isize - cur_val as isize;
+
+    match difference {
+        0 => n,
+        d if d > 0 => d as usize,
+        _ => (n as isize + difference) as usize,
+    }
 }
 
-pub fn solve() -> usize {
-    let mut steps: usize = 0;
-
-    let file_string = read_or_panic("./src/y2026/d2/input.txt");
+pub fn solve(file_path: &str) -> usize {
+    let file_string = read_or_panic(file_path);
     let trimmed = file_string.trim();
 
-    let mapped_waypoints: HashMap<char, usize> = map_waypoints();
+    let n = WAYPOINTS.len();
+    let mut steps: usize = 0;
 
-    // println!("Mapped_waypoints: {:?}", mapped_waypoints);
-    // println!("Mapped_waypoints len: {:?}", mapped_waypoints.len());
-    // println!("Distance v and b (5): {}", get_waypoints_distance('v', 'b', &mapped_waypoints));
+    let mut current_wp = WAYPOINTS.chars().next()
+        .expect("WAYPOINTS must be non-empty");
 
-    // let mut waypoints = WAYPOINTS.chars().cycle();
-    // let mut waypoint = waypoints.next().expect("waypoints cycle has returned a None");
-
-    let mut current_wp = WAYPOINTS.chars().nth(0)
-        .expect("constant WAYPOINTS expected to have at least its first character");
-    let mut alg = trimmed.chars();
-
-    while let Some(next) = alg.next() {
-        steps += get_waypoints_distance(next, current_wp, &mapped_waypoints);
+    for next in trimmed.chars() {
+        steps += get_waypoints_distance(next, current_wp, n);
         current_wp = next;
     }
 
-    return steps;
+    steps
 }
-
 
 #[cfg(test)]
 mod test {
     use super::*;
 
     #[test]
-    fn p1_example1_mapping() {
-        assert_eq!(16, solve());
+    fn p1_example1_lookup() {
+        assert_eq!(16, solve("./src/y2026/d2/p1/inputs/example1.txt"));
     }
 
     #[test]
-    fn p1_example2_mapping() {
-        assert_eq!(11, solve());
+    fn p1_example2_lookup() {
+        assert_eq!(11, solve("./src/y2026/d2/p1/inputs/example2.txt"));
     }
 
     #[test]
-    fn p1_example3_mapping() {
-        assert_eq!(30, solve());
+    fn p1_example3_lookup() {
+        assert_eq!(30, solve("./src/y2026/d2/p1/inputs/example3.txt"));
     }
 
     #[test]
-    fn p1_example4_mapping() {
-        assert_eq!(35, solve());
+    fn p1_example4_lookup() {
+        assert_eq!(35, solve("./src/y2026/d2/p1/inputs/example4.txt"));
     }
 }

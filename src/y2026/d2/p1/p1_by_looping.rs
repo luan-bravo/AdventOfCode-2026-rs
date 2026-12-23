@@ -7,7 +7,6 @@ pub fn solve(file_path: &str) -> u32 {
     let mut alg = alg_string.trim().chars();
     let mut waypoints = WAYPOINTS.chars().cycle();
 
-    // TODO: figure out how to not ignore first step
     #[allow(unused_assignments)]
     let mut waypoint = waypoints.next().expect("waypoints cycle has returned a None");
     let mut steps: u32 = 0;
