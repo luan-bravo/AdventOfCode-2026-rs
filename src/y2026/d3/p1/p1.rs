@@ -20,44 +20,15 @@
     // for let max_y = x1+1; max_y <= len-1; max_y++
 
 use crate::utils::read_or_panic;
+use super::common::*;
 
-type BytesGrid = Vec<Vec<char>>;
-
-const VERTEX: char = '#';
-
-fn string_to_grid(grid_string: &str) -> BytesGrid {
-    return grid_string
-        .trim()
-        .lines()
-        .map(|line| line.trim().chars().collect())
-        .collect::<BytesGrid>();
-}
-
-fn get_cell(grid: &BytesGrid, coords: &Coords) -> char {
-    assert!(coords.y < grid.len());
-    assert!(grid.get(coords.y).is_some_and(|r| coords.x < r.len()));
-
-    return *grid
-        .get(coords.y)
-        .and_then(|r| 
-            r.get(coords.x))
-        .expect("Reached for a point out of bounds");
-}
-
-#[derive(PartialEq, Debug)]
-struct Coords {
-    y: usize,
-    x: usize,
-}
-
-fn count_squares(grid: BytesGrid) -> u32 {
+fn count_squares(grid: Grid) -> u32 {
     let len = grid.len();
     let mut count: u32 = 0;
     // `len - 1 - 1 ` because no squares can form at the last row/column of the grid
     '_y: for y in 0..len-1 {
         'x: for x in 0..len-1 {
             'square_size: for square_size in 2..=len-x {
-
                 if  y + square_size - 1 >= len {
                     continue 'x;
                 }
@@ -90,13 +61,8 @@ fn count_squares(grid: BytesGrid) -> u32 {
 }
 
 pub fn solve(file_path: &str) -> u32 {
-    let grid: BytesGrid = string_to_grid(read_or_panic(file_path).trim());
+    let grid: Grid = string_to_grid(read_or_panic(file_path).trim());
     assert_eq!(&grid.len(), &grid.first().expect("Expected at least one stem in grid").len()); // Assert grid is a square
-    // *grid
-    //     .get(coords.y)
-    //     .and_then(|r| 
-    //         r.get(coords.x))
-    //     .expect("Reached for a point out of bounds");
 
     return count_squares(grid);
 }
